@@ -1,0 +1,94 @@
+* Bab 13 - REF-PMIC-01: reference 0.8 V sky130 (Banba bandgap + startup + buffer)
+* Harapan tt 27C 1.8V: vref 0.798 V, vout 0.7986 V, iout 12.1 uA, total 124 uA
+* Failure A: hapus XS1 XS2 XS3, tambah  Rst st 0 1k     -> vref tetap 0 V
+* Failure B: ILC 0 -> 1u (beban langsung ke inti)        -> vref turun sekitar 65 mV
+* Failure C: Vg2 0 -> 5m (Vth mirror M2 beda 5 mV)       -> vout naik sekitar 96 mV
+* Corner: ganti tt jadi ss/ff/sf/fs. Monte Carlo: pakai section tt_mm, ulangi run dengan seed berbeda.
+* Catatan: m= menggandakan arus, mult= memberi tahu model mismatch bahwa luasnya ikut membesar. Pakai dua-duanya.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+* inti Banba
+XM1 a g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+Vdm b0 b 0
+XM2 b0 g2 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+Vg2 g2 g 0
+XM3 vref g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+XM4 nb g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+XM5 iout g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+XQ1 0 0 a sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ20 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ21 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ22 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ23 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ24 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ25 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ26 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ27 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ28 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ29 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ210 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ211 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ212 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ213 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ214 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ215 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ216 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ217 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ218 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ219 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ220 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ221 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ222 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ223 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XR1 b e 0 sky130_fd_pr__res_high_po w=2 l=104
+XR2A a 0 0 sky130_fd_pr__res_high_po w=2 l=640
+XR2B b 0 0 sky130_fd_pr__res_high_po w=2 l=640
+XR3 vref 0 0 sky130_fd_pr__res_high_po w=2 l=416
+Cref vref 0 2e-11
+* OTA: b naik -> g naik (arus turun)
+XA1 o1 b tail 0 sky130_fd_pr__nfet_01v8 W=80 L=2 m=1 mult=1
+Voa bx a 0
+XA2 g bx tail 0 sky130_fd_pr__nfet_01v8 W=80 L=2 m=1 mult=1
+XA3 o1 o1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=2 mult=2
+XA4 g o1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=2 mult=2
+XT0 nb nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=4
+XT1 tail nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=4
+Cc g vdd 2e-11
+* startup
+XS1 st 0 vdd vdd sky130_fd_pr__pfet_01v8 W=0.42 L=20
+XS2 st vref 0 0 sky130_fd_pr__nfet_01v8_lvt W=5 L=1
+XS3 g st 0 0 sky130_fd_pr__nfet_01v8 W=1 L=1
+* buffer
+XB1 bo2 vref bt 0 sky130_fd_pr__nfet_01v8 W=60 L=2
+XB2 bo1 vout bt 0 sky130_fd_pr__nfet_01v8 W=60 L=2
+XB3 bo1 bo1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=3 mult=3
+XB4 bo2 bo1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=3 mult=3
+XBt bt nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=4
+XBp vout bo2 vdd vdd sky130_fd_pr__pfet_01v8 W=50 L=0.35 m=3 mult=3
+Rbz bo2 bcz 3000.0
+Cbc bcz vout 1e-15
+Rbl vout 0 20000.0
+Cgv bo2 vdd 1e-15
+CL vout 0 1e-06
+Viout iout 0 0.5
+ILC vref 0 0
+IL vout 0 0
+Vdd vdd 0 1.8
+.temp 27
+.options reltol=1e-4 abstol=1p gmin=1e-13
+.nodeset v(g)=0.8 v(a)=0.7 v(b)=0.7 v(b0)=0.7 v(vref)=0.8 v(nb)=0.6 v(vout)=0.8
+.control
+op
+print v(vref) v(vout) i(viout) i(vdd) v(a) v(b) v(g) v(st)
+dc Vdd 1.6 2.0 0.1
+print v(vref) v(vout)
+dc temp -20 85 15
+print v(vref) v(vout)
+dc IL 0 500u 100u
+print v(vref) v(vout)
+alter @Vdd[pwl] = [ 0 0 10m 1.8 ]
+tran 10u 14m
+meas tran vout_maks max v(vout)
+meas tran vout_akhir find v(vout) at=14m
+wrdata bab13_startup.csv v(vout) v(vref) v(vdd)
+.endc
+.end

@@ -1,0 +1,178 @@
+* Bab 11 - SAR ADC 10-bit sky130 (switch, CDAC driver, comparator = transistor)
+* Vin 0.7 V, reference 0-1.2 V. Kode yang diharapkan: 596
+* Urutan trial SUDAH DITETAPKAN: 512 768 640 576 608 592 600 596 598 597 (logic SAR tidak ada di netlist).
+* a0..a9 = output comparator tiap trial: ~1.8 = bit diterima (1), ~0 = ditolak (0).
+* Baseline harus: 1 0 0 1 0 1 0 1 0 0  -> 512+64+16+4 = 596
+* Setelah dirusak: trial PERTAMA yang berubah = first divergence. Trial sesudahnya tidak valid lagi.
+* x0..x9 = tegangan node CDAC sebelum keputusan (dibandingkan dengan 0.9 V).
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.options reltol=1e-5 vntol=1u abstol=1p method=gear
+.temp 27
+Vdd vdd 0 1.8
+Vin src 0 0.7
+RS src adc 285
+Vsn sn 0 pwl(0 0 5e-08 0 5.05e-08 1.8 4.5e-07 1.8 4.505e-07 0)
+Vsp sp 0 pwl(0 1.8 5e-08 1.8 5.05e-08 0 4.5e-07 0 4.505e-07 1.8)
+XSN adc sn x 0 sky130_fd_pr__nfet_01v8_lvt W=2 L=0.15
+XSP adc sp x vdd sky130_fd_pr__pfet_01v8 W=4 L=0.15
+Vref rs 0 1.2
+RREF rs rd 100
+CDEC rd 0 1e-08 ic=1.2
+RRT rd vr 2
+Vn0 gn0 0 pwl(0 0 1.3555e-06 0 1.356e-06 1.8)
+Vp0 gp0 0 pwl(0 0 1.354e-06 0 1.3545e-06 1.8)
+XP0 b0 gp0 vr vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN0 b0 gn0 0 0 sky130_fd_pr__nfet_01v8 W=0.5 L=0.15
+C0 x b0 4.8828125e-15
+Vn1 gn1 0 pwl(0 0 1.2555e-06 0 1.256e-06 1.8 1.354e-06 1.8 1.3545e-06 0)
+Vp1 gp1 0 pwl(0 0 1.254e-06 0 1.2545e-06 1.8 1.3555e-06 1.8 1.356e-06 0)
+XP1 b1 gp1 vr vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN1 b1 gn1 0 0 sky130_fd_pr__nfet_01v8 W=0.5 L=0.15
+C1 x b1 9.765625e-15
+Vn2 gn2 0 pwl(0 0 1.1555e-06 0 1.156e-06 1.8)
+Vp2 gp2 0 pwl(0 0 1.154e-06 0 1.1545e-06 1.8)
+XP2 b2 gp2 vr vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN2 b2 gn2 0 0 sky130_fd_pr__nfet_01v8 W=0.5 L=0.15
+C2 x b2 1.953125e-14
+Vn3 gn3 0 pwl(0 0 1.0555e-06 0 1.056e-06 1.8 1.154e-06 1.8 1.1545e-06 0)
+Vp3 gp3 0 pwl(0 0 1.054e-06 0 1.0545e-06 1.8 1.1555e-06 1.8 1.156e-06 0)
+XP3 b3 gp3 vr vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN3 b3 gn3 0 0 sky130_fd_pr__nfet_01v8 W=0.5 L=0.15
+C3 x b3 3.90625e-14
+Vn4 gn4 0 pwl(0 0 9.555e-07 0 9.56e-07 1.8)
+Vp4 gp4 0 pwl(0 0 9.54e-07 0 9.545e-07 1.8)
+XP4 b4 gp4 vr vdd sky130_fd_pr__pfet_01v8 W=3.125 L=0.15
+XN4 b4 gn4 0 0 sky130_fd_pr__nfet_01v8 W=0.625 L=0.15
+C4 x b4 7.8125e-14
+Vn5 gn5 0 pwl(0 0 8.555e-07 0 8.56e-07 1.8 9.54e-07 1.8 9.545e-07 0)
+Vp5 gp5 0 pwl(0 0 8.54e-07 0 8.545e-07 1.8 9.555e-07 1.8 9.56e-07 0)
+XP5 b5 gp5 vr vdd sky130_fd_pr__pfet_01v8 W=6.25 L=0.15
+XN5 b5 gn5 0 0 sky130_fd_pr__nfet_01v8 W=1.25 L=0.15
+C5 x b5 1.5625e-13
+Vn6 gn6 0 pwl(0 0 7.555e-07 0 7.56e-07 1.8)
+Vp6 gp6 0 pwl(0 0 7.54e-07 0 7.545e-07 1.8)
+XP6 b6 gp6 vr vdd sky130_fd_pr__pfet_01v8 W=12.5 L=0.15
+XN6 b6 gn6 0 0 sky130_fd_pr__nfet_01v8 W=2.5 L=0.15
+C6 x b6 3.125e-13
+Vn7 gn7 0 pwl(0 0 6.555e-07 0 6.56e-07 1.8 7.54e-07 1.8 7.545e-07 0)
+Vp7 gp7 0 pwl(0 0 6.54e-07 0 6.545e-07 1.8 7.555e-07 1.8 7.56e-07 0)
+XP7 b7 gp7 vr vdd sky130_fd_pr__pfet_01v8 W=25.0 L=0.15
+XN7 b7 gn7 0 0 sky130_fd_pr__nfet_01v8 W=5.0 L=0.15
+C7 x b7 6.25e-13
+Vn8 gn8 0 pwl(0 1.8 4.54e-07 1.8 4.545e-07 0 5.555e-07 0 5.56e-07 1.8 6.54e-07 1.8 6.545e-07 0)
+Vp8 gp8 0 pwl(0 1.8 4.555e-07 1.8 4.56e-07 0 5.54e-07 0 5.545e-07 1.8 6.555e-07 1.8 6.56e-07 0)
+XP8 b8 gp8 vr vdd sky130_fd_pr__pfet_01v8 W=50.0 L=0.15
+XN8 b8 gn8 0 0 sky130_fd_pr__nfet_01v8 W=10.0 L=0.15
+C8 x b8 1.25e-12
+Vn9 gn9 0 pwl(0 1.8)
+Vp9 gp9 0 pwl(0 1.8)
+XP9 b9 gp9 vr vdd sky130_fd_pr__pfet_01v8 W=100 L=0.15
+XN9 b9 gn9 0 0 sky130_fd_pr__nfet_01v8 W=20 L=0.15
+C9 x b9 2.5e-12
+Cdum x 0 4.8828125e-15
+Vck ck 0 pwl(0 0 5.14e-07 0 5.145e-07 1.8 5.51e-07 1.8 5.515e-07 0 6.14e-07 0 6.145e-07 1.8 6.51e-07 1.8 6.515e-07 0 7.14e-07 0 7.145e-07 1.8 7.51e-07 1.8 7.515e-07 0 8.14e-07 0 8.145e-07 1.8 8.51e-07 1.8 8.515e-07 0 9.14e-07 0 9.145e-07 1.8 9.51e-07 1.8 9.515e-07 0 1.014e-06 0 1.0145e-06 1.8 1.051e-06 1.8 1.0515e-06 0 1.114e-06 0 1.1145e-06 1.8 1.151e-06 1.8 1.1515e-06 0 1.214e-06 0 1.2145e-06 1.8 1.251e-06 1.8 1.2515e-06 0 1.314e-06 0 1.3145e-06 1.8 1.351e-06 1.8 1.3515e-06 0 1.414e-06 0 1.4145e-06 1.8 1.451e-06 1.8 1.4515e-06 0)
+Vos x cx 0
+Vcm cr0 0 0.9
+Rcm cr0 cr 100
+Ccm cr 0 5e-12
+* comparator StrongARM
+XCT ct ck 0 0 sky130_fd_pr__nfet_01v8 W=8 L=0.15
+XC1 d1 cx ct 0 sky130_fd_pr__nfet_01v8 W=3 L=0.15
+XC2 d2 cr ct 0 sky130_fd_pr__nfet_01v8 W=3 L=0.15
+XC3 on op d1 0 sky130_fd_pr__nfet_01v8 W=5 L=0.15
+XC4 op on d2 0 sky130_fd_pr__nfet_01v8 W=5 L=0.15
+XC5 on op vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=0.15
+XC6 op on vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=0.15
+XR1 on ck vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.15
+XR2 op ck vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.15
+XR3 d1 ck vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.15
+XR4 d2 ck vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.15
+Co1 on 0 5f
+Co2 op 0 5f
+.ic v(x)=0.2 v(rd)=1.2
+.control
+echo
+echo === baseline
+tran 0.2n 1.454u 0 0.5n uic
+meas tran vsample find v(x) at=0.449u
+meas tran vref_akhir find v(vr) at=1.45u
+meas tran a0 find v(op) at=5.5e-07
+meas tran x0 find v(x) at=5.13e-07
+meas tran a1 find v(op) at=6.5e-07
+meas tran x1 find v(x) at=6.13e-07
+meas tran a2 find v(op) at=7.5e-07
+meas tran x2 find v(x) at=7.13e-07
+meas tran a3 find v(op) at=8.5e-07
+meas tran x3 find v(x) at=8.13e-07
+meas tran a4 find v(op) at=9.5e-07
+meas tran x4 find v(x) at=9.13e-07
+meas tran a5 find v(op) at=1.05e-06
+meas tran x5 find v(x) at=1.013e-06
+meas tran a6 find v(op) at=1.15e-06
+meas tran x6 find v(x) at=1.113e-06
+meas tran a7 find v(op) at=1.25e-06
+meas tran x7 find v(x) at=1.213e-06
+meas tran a8 find v(op) at=1.35e-06
+meas tran x8 find v(x) at=1.313e-06
+meas tran a9 find v(op) at=1.45e-06
+meas tran x9 find v(x) at=1.413e-06
+wrdata bab11_baseline.csv v(x) v(vr) v(op) v(on)
+alter RREF = 2k
+alter CDEC = 500p
+echo
+echo === B_reference_droop
+tran 0.2n 1.454u 0 0.5n uic
+meas tran vsample find v(x) at=0.449u
+meas tran vref_akhir find v(vr) at=1.45u
+meas tran a0 find v(op) at=5.5e-07
+meas tran x0 find v(x) at=5.13e-07
+meas tran a1 find v(op) at=6.5e-07
+meas tran x1 find v(x) at=6.13e-07
+meas tran a2 find v(op) at=7.5e-07
+meas tran x2 find v(x) at=7.13e-07
+meas tran a3 find v(op) at=8.5e-07
+meas tran x3 find v(x) at=8.13e-07
+meas tran a4 find v(op) at=9.5e-07
+meas tran x4 find v(x) at=9.13e-07
+meas tran a5 find v(op) at=1.05e-06
+meas tran x5 find v(x) at=1.013e-06
+meas tran a6 find v(op) at=1.15e-06
+meas tran x6 find v(x) at=1.113e-06
+meas tran a7 find v(op) at=1.25e-06
+meas tran x7 find v(x) at=1.213e-06
+meas tran a8 find v(op) at=1.35e-06
+meas tran x8 find v(x) at=1.313e-06
+meas tran a9 find v(op) at=1.45e-06
+meas tran x9 find v(x) at=1.413e-06
+wrdata bab11_B_reference_droop.csv v(x) v(vr) v(op) v(on)
+alter RREF = 100
+alter CDEC = 10n
+alter Vos dc = 5m
+echo
+echo === C_offset_5mV
+tran 0.2n 1.454u 0 0.5n uic
+meas tran vsample find v(x) at=0.449u
+meas tran vref_akhir find v(vr) at=1.45u
+meas tran a0 find v(op) at=5.5e-07
+meas tran x0 find v(x) at=5.13e-07
+meas tran a1 find v(op) at=6.5e-07
+meas tran x1 find v(x) at=6.13e-07
+meas tran a2 find v(op) at=7.5e-07
+meas tran x2 find v(x) at=7.13e-07
+meas tran a3 find v(op) at=8.5e-07
+meas tran x3 find v(x) at=8.13e-07
+meas tran a4 find v(op) at=9.5e-07
+meas tran x4 find v(x) at=9.13e-07
+meas tran a5 find v(op) at=1.05e-06
+meas tran x5 find v(x) at=1.013e-06
+meas tran a6 find v(op) at=1.15e-06
+meas tran x6 find v(x) at=1.113e-06
+meas tran a7 find v(op) at=1.25e-06
+meas tran x7 find v(x) at=1.213e-06
+meas tran a8 find v(op) at=1.35e-06
+meas tran x8 find v(x) at=1.313e-06
+meas tran a9 find v(op) at=1.45e-06
+meas tran x9 find v(x) at=1.413e-06
+wrdata bab11_C_offset_5mV.csv v(x) v(vr) v(op) v(on)
+.endc
+.end

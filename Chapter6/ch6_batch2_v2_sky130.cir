@@ -1,0 +1,64 @@
+* Bab 6 - stage 1 hasil repair (v2), sky130A 1.8 V, tt 27 C
+* Repair: tail dipecah dua (masing-masing 45 uA), resistor degenerasi dipasang di ANTARA source,
+* jadi tidak ada drop DC di resistor itu. Input pair dan tail dilebarkan supaya headroom bertambah.
+* Jalankan: ngspice -b -o batch2v2_log.txt ch6_batch2_v2_sky130.cir
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 27
+Vdd vdd 0 1.8
+Vcm vcm 0 dc 0.9
+Vdcd dcd 0 dc 0 ac 1 sin(0 0 50)
+E1 sp vcm dcd 0 0.5
+E2 sn vcm dcd 0 -0.5
+Rs1 sp gp 1k
+Rs2 sn gn 1k
+Rb1 gp vcm 2meg
+Rb2 gn vcm 2meg
+Iref vdd nb dc 47.0u
+XMref nb nb 0 0 sky130_fd_pr__nfet_01v8 W=100 L=1
+XMta sa nb 0 0 sky130_fd_pr__nfet_01v8 W=100 L=1
+XMtb sb nb 0 0 sky130_fd_pr__nfet_01v8 W=100 L=1
+XM1 outn gp sa 0 sky130_fd_pr__nfet_01v8 W=100 L=1
+XM2 outp gn sb 0 sky130_fd_pr__nfet_01v8 W=100 L=1
+Rdeg sa sb 6500.0
+Rl1 vdd outn 20k
+Rl2 vdd outp 20k
+Rload outp outn 1e12
+.control
+set wr_singlescale
+set wr_vecnames
+echo "=== T1 titik kerja ==="
+op
+print v(outp) v(outn) v(sa) v(nb)
+echo "=== T2 sweep VCM ==="
+alter Vdcd dc = 1m
+dc Vcm 0.3 1.6 0.01
+wrdata icmr_plus.csv v(outp) v(outn) v(sa)
+alter Vdcd dc = -1m
+dc Vcm 0.3 1.6 0.01
+wrdata icmr_minus.csv v(outp) v(outn) v(sa)
+alter Vdcd dc = 0
+echo "=== T3 serangan 6B, arus bias setengah ==="
+alter Iref = 23.5u
+op
+print v(outp) v(outn) v(sa)
+ac dec 10 1 100
+print mag(v(outp)-v(outn))[0]
+alter Iref = 47.0u
+echo "=== T4 gain dengan beban diferensial 1e12, 2 Mohm, 200 kohm ==="
+foreach rl 1e12 2meg 200k
+  alter Rload = $rl
+  ac dec 10 1 100k
+  echo "Rload = $rl"
+  print mag(v(outp)-v(outn))[0]
+end
+alter Rload = 1e12
+echo "=== T5 swing: input diff 20 mV lalu 50 mV ==="
+foreach a 20m 50m
+  alter Vdcd dc = $a
+  op
+  let vod = v(outp)-v(outn)
+  echo "input diff DC = $a"
+  print vod v(outp) v(outn)
+end
+.endc
+.end

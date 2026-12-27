@@ -1,0 +1,45 @@
+* Bab 8 - op-amp 2 tingkat sky130 sebagai PGA, code 2, CL 200 pF, RISO 400
+* Jalankan: ngspice -b -o bab8_log.txt bab8_loop_sky130.cir
+* Ganti gain code: Rtop = 200k - 200k/code, Rbot = 200k/code
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 27
+Vdd vdd 0 1.8
+Vcm vcm 0 0.9
+Ib vdd ib 10u
+XMb ib ib 0 0 sky130_fd_pr__nfet_01v8 W=20 L=1
+XMt tail ib 0 0 sky130_fd_pr__nfet_01v8 W=40 L=1 m=2
+XM1 d1 inn tail 0 sky130_fd_pr__nfet_01v8 W=40 L=1 m=2
+XM2 o1 inp tail 0 sky130_fd_pr__nfet_01v8 W=40 L=1 m=2
+XM3 d1 d1 vdd vdd sky130_fd_pr__pfet_01v8 W=20 L=1
+XM4 o1 d1 vdd vdd sky130_fd_pr__pfet_01v8 W=20 L=1
+XM5 out o1 vdd vdd sky130_fd_pr__pfet_01v8 W=40 L=0.5 m=5
+XM6 out ib 0 0 sky130_fd_pr__nfet_01v8 W=40 L=1 m=10
+Rz out z 700
+Cc z o1 5p
+Rtop fbo inn 100k
+Rbot inn vcm 100k
+Cf fbo inn 0.15p
+Riso out vl 400
+CL vl 0 200p
+Ron vl s 1k
+Cs s 0 5p
+* input: step output 0.6 V; Vt = suntikan loop gain (DC 0 V, jadi bias tidak berubah)
+Vi inp vcm dc 0 pulse(-0.15 0.15 1u 1n 1n 1 2)
+* disuntik di output, bukan di gate: di sini impedansi sumber jauh lebih kecil dari beban feedback
+Vt fbo out dc 0 ac 1
+.options reltol=1e-6 vntol=1n abstol=1f
+.control
+op
+print v(out) v(o1) v(tail)
+ac dec 100 10 100meg
+let T = -v(out)/v(fbo)
+let Tdb = db(T)
+let Tph = 180/pi*cph(T)
+meas ac fu when Tdb=0 fall=1
+meas ac ph_fu find Tph when Tdb=0 fall=1
+let PM = 180 + ph_fu
+print PM
+tran 2n 8u
+wrdata bab8_step.csv v(s) v(out)
+.endc
+.end

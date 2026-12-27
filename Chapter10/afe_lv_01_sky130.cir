@@ -1,0 +1,77 @@
+* AFE-LV-01 (Bab 10) - INA 3 op-amp, gain 5 x 10, AG-OPAMP-01A, sky130A 1.8 V, tt 27 C
+* Jalankan: ngspice -b -o afe_log.txt afe_lv_01_sky130.cir
+* 10A: R4 dikali 1.01   10B: RISO 1000 dan CF 1.015e-09   10C: Vcm 0.65 (repair: M1/M2 jadi nfet_01v8_lvt)
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 27
+.subckt opin inp inn out vdd
+Ib vdd nb 1e-05
+XMB nb nb 0 0 sky130_fd_pr__nfet_01v8 W=20 L=2
+XM5 t nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=2 m=1
+XM1 x inn t 0 sky130_fd_pr__nfet_01v8 W=20 L=2 m=1
+XM2 v1 inp t 0 sky130_fd_pr__nfet_01v8 W=20 L=2 m=1
+XM3 x x vdd vdd sky130_fd_pr__pfet_01v8 W=10 L=1 m=1
+XM4 v1 x vdd vdd sky130_fd_pr__pfet_01v8 W=10 L=1 m=1
+XM6 out v1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=1 m=2
+XM7 out nb 0 0 sky130_fd_pr__nfet_01v8 W=100 L=2 m=4
+RZ out z 1600
+CC z v1 1.5e-12
+.ends
+.subckt opout inp inn out vdd
+Ib vdd nb 1e-05
+XMB nb nb 0 0 sky130_fd_pr__nfet_01v8 W=20 L=2
+XM5 t nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=2 m=1
+XM1 x inn t 0 sky130_fd_pr__nfet_01v8 W=20 L=2 m=1
+XM2 v1 inp t 0 sky130_fd_pr__nfet_01v8 W=20 L=2 m=1
+XM3 x x vdd vdd sky130_fd_pr__pfet_01v8 W=10 L=1 m=1
+XM4 v1 x vdd vdd sky130_fd_pr__pfet_01v8 W=10 L=1 m=1
+XM6 out v1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=1 m=2
+XM7 out nb 0 0 sky130_fd_pr__nfet_01v8 W=100 L=2 m=4
+RZ out z 1600
+CC z v1 1.5e-12
+.ends
+Vdd vdd 0 1.8
+Vcm cm 0 0.9
+Vid d 0 dc 10m ac 1 pulse(0 20m 1u 1n 1n 1 2)
+Ep sp cm d 0 0.5
+En sn cm d 0 -0.5
+RSP sp p 1000.0
+RSN sn n 1000.0
+Vref ref 0 0.2
+X1 p a o1o vdd opin
+X2 n b o2o vdd opin
+Vo1 o1f o1o 0
+Vo2 o2f o2o 0
+RF1 o1f a 100000.0
+RF2 o2f b 100000.0
+RG a b 50000.0
+R1 o2f in3 50000.0
+R2 o3f in3 500800.0
+R3 o1f ip3 50000.0
+R4 ref ip3 500800.0
+X3 ip3 in3 o3o vdd opout
+Vo3 o3f o3o 0
+RISO o3f adc 250
+CF adc 0 3e-11
+
+
+S1 adc s1 ph 0 sw
+.model sw sw vt=0.9 vh=0 ron=1000.0 roff=1e12
+Vph ph 0 pulse(0 1.8 1u 1n 1n 1 2)
+CS s1 0 5e-12
+Vpre pre 0 0.2
+S2 pre s1 phb 0 sw
+Vphb phb 0 pulse(1.8 0 0.9u 1n 1n 1 2)
+
+.options reltol=1e-6 vntol=1n abstol=1f 
+.control
+dc Vid 0 20m 5m
+print v(adc)
+tran 2n 6u
+meas tran adc_2us find v(s1) at=3u
+meas tran adc_final find v(s1) at=6u
+wrdata afe_step.csv v(s1) v(adc) v(o3f)
+noise v(adc) Vid dec 20 0.1 1k
+setplot noise2
+print inoise_total onoise_total
+.endc
+.end

@@ -1,0 +1,100 @@
+* Bab 12 - PLL-01: 10 MHz -> 200 MHz, sky130
+* VCO (current-starved ring 5 tingkat) + charge pump = transistor. PFD + divider = digital XSPICE.
+* Harapan baseline: vc_akhir sekitar 0.97 V, f_out sekitar 200 MHz, lock sekitar 7 us.
+* Failure 1: ganti Rz 12000 -> 2000   (damping kurang, vc berayun)
+* Failure 2: ganti IB 4.3e-05 -> 3.44e-05   (VCO terlalu lambat, vc mentok di dekat 1.8 V)
+*   Repair 2: IB tetap 3.44e-05, semua CL0..CL4 2e-14 -> 1.6e-14
+* Failure 3: ganti XCU W 40 -> 48   (UP 20% lebih kuat, spur 10 MHz naik)
+* Ubah satu per satu, tulis prediksi dulu. Simulasi 12 us bisa makan waktu sekitar 1-2 menit.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 27
+Vdd vdd 0 1.8
+Vddq vq 0 1.8
+* VCO: vc -> arus -> delay
+IB vdd nb 4.3e-05
+XMB nb nb 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+XMF pb nb 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+XMC pb vc sd 0 sky130_fd_pr__nfet_01v8 W=10 L=0.5
+RD sd 0 45000.0
+XMP pb pb vdd vdd sky130_fd_pr__pfet_01v8 W=12 L=0.5
+XMQ nn pb vdd vdd sky130_fd_pr__pfet_01v8 W=12 L=0.5
+XMN nn nn 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+CPB pb vdd 100f
+CNN nn 0 100f
+XH0 hp0 pb vdd vdd sky130_fd_pr__pfet_01v8 W=12 L=0.5
+XP0 r1 r0 hp0 vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN0 r1 r0 hn0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XL0 hn0 nn 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+CL0 r1 0 2e-14
+XH1 hp1 pb vdd vdd sky130_fd_pr__pfet_01v8 W=12 L=0.5
+XP1 r2 r1 hp1 vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN1 r2 r1 hn1 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XL1 hn1 nn 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+CL1 r2 0 2e-14
+XH2 hp2 pb vdd vdd sky130_fd_pr__pfet_01v8 W=12 L=0.5
+XP2 r3 r2 hp2 vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN2 r3 r2 hn2 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XL2 hn2 nn 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+CL2 r3 0 2e-14
+XH3 hp3 pb vdd vdd sky130_fd_pr__pfet_01v8 W=12 L=0.5
+XP3 r4 r3 hp3 vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN3 r4 r3 hn3 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XL3 hn3 nn 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+CL3 r4 0 2e-14
+XH4 hp4 pb vdd vdd sky130_fd_pr__pfet_01v8 W=12 L=0.5
+XP4 r0 r4 hp4 vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XN4 r0 r4 hn4 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XL4 hn4 nn 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.5
+CL4 r0 0 2e-14
+XB1p q r0 vdd vdd sky130_fd_pr__pfet_01v8 W=2 L=0.15
+XB1n q r0 0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XB2p out q vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=0.15
+XB2n out q 0 0 sky130_fd_pr__nfet_01v8 W=2 L=0.15
+Cout out 0 10f
+* charge pump: up/dn aktif tinggi
+ICPR vdd cn 5e-05
+XCR cn cn 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+XCD dns cn 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+XSD cpo dn dns 0 sky130_fd_pr__nfet_01v8 W=4 L=0.15
+XCF cpb cn 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+XCG cpb cpb vdd vdd sky130_fd_pr__pfet_01v8 W=40 L=1
+XCU ups cpb vdd vdd sky130_fd_pr__pfet_01v8 W=40 L=1
+XSU cpo upb ups vdd sky130_fd_pr__pfet_01v8 W=12 L=0.15
+Vs cpo vc 0
+Rz vc cz 12000.0
+Cz cz 0 1e-10
+C2 vc 0 1e-11
+
+Vref ref 0 pulse(0 1.8 50n 100p 100p 49.9n 100n)
+.model ad adc_bridge(in_low=0.8 in_high=1.0 rise_delay=1p fall_delay=1p)
+.model da dac_bridge(out_low=0 out_high=1.8 t_rise=100p t_fall=100p)
+.model ff d_dff(clk_delay=100p set_delay=100p reset_delay=100p ic=0 rise_delay=50p fall_delay=50p)
+.model an d_and(rise_delay=1e-09 fall_delay=100p)
+.model iv d_inverter(rise_delay=20p fall_delay=20p)
+.model bf d_buffer(rise_delay=20p fall_delay=20p)
+.model dv d_fdiv(div_factor=20 high_cycles=10 i_count=0 rise_delay=100p fall_delay=100p)
+.model pu d_pullup(load=1p)
+.model pd d_pulldown(load=1p)
+Aad [ref out] [dref dout] ad
+Ahi hi pu
+Alo lo pd
+Adiv dout dfb dv
+Aup hi dref lo rst dup dupn ff
+Adn hi dfb lo rst ddn ddnn ff
+Aand [dup ddn] rst an
+Ainv dup dub iv
+Abuf ddn ddb bf
+Ada [dub ddb dup] [upb dn upm] da
+.options reltol=1e-3 abstol=1n vntol=10u method=trap
+.ic v(r0)=0 v(r1)=1.8 v(vc)=0.5 v(cz)=0.5 v(cpo)=0.5
+.save v(vc) v(cz) v(out) v(upm) v(dn)
+.control
+tran 50p 1.2e-05 0 50p
+meas tran vc_akhir avg v(vc) from=10u to=12u
+meas tran ta when v(out)=0.9 rise=2000
+meas tran tb when v(out)=0.9 rise=2200
+let f_out = 200/(tb-ta)
+print f_out
+wrdata bab12_pll.csv v(vc) v(cz) v(out) v(upm) v(dn)
+.endc
+.end

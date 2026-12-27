@@ -1,0 +1,43 @@
+* AG-OPAMP-01 (Bab 9) - OTA dua tingkat Miller, sky130A 1.8 V, tt 27 C - versi setelah repair 9A
+* Jalankan: ngspice -b -o ag_log.txt ag_opamp_01_sky130.cir
+* Versi awal (sebelum repair): m=1 untuk XM6 dan XM7, RISO 0.01
+* 9A: CL 30p   9B: CC 0.5p atau 4p   9C: ganti sumber Vi dan Vcmx ke 0.6
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 27
+Vdd vdd 0 1.8
+Ib vdd nb 1e-05
+XMB nb nb 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+XM5 t nb 0 0 sky130_fd_pr__nfet_01v8 W=20 L=1
+XM1 x fb t 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+XM2 v1 inp t 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+XM3 x x vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=0.5
+XM4 v1 x vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=0.5
+XM6 out v1 vdd vdd sky130_fd_pr__pfet_01v8 W=50 L=0.5 m=2
+XM7 out nb 0 0 sky130_fd_pr__nfet_01v8 W=100 L=1 m=2
+RZ out z 1600
+CC z v1 1.5e-12
+RISO out vl 250
+CL vl 0 5e-12
+RL out vcmx 1000000000000.0
+Vcmx vcmx 0 0.9
+Vi inp 0 dc 0.9 pulse(0.8 1.0 0.5u 1n 1n 1 2)
+Vf fb out dc 0 ac 1
+.options reltol=1e-6 vntol=1n abstol=1f
+.control
+op
+print v(out) v(x) v(t) v(nb)
+print v(v1)
+print i(vdd)
+ac dec 100 1 1g
+let T = -v(out)/v(fb)
+let Tdb = db(T)
+let Tph = 180/pi*cph(T)
+print Tdb[0]
+meas ac fu when Tdb=0 fall=1
+meas ac ph_fu find Tph when Tdb=0 fall=1
+let PM = 180 + ph_fu
+print PM
+tran 0.5n 2u
+wrdata ag_step.csv v(vl) v(out)
+.endc
+.end

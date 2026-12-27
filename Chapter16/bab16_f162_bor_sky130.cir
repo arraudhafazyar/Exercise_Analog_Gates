@@ -1,0 +1,110 @@
+* BAB 16 F16-2: reference 1.2 V + BOR + REF_GOOD, supply droop 1.8 -> 1.1 V 100 us
+* PDK: iic-osic-tools. Bila path berbeda, ubah baris .lib. Belum diuji di container itu.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 27
+.options reltol=1e-4 abstol=1p gmin=1e-13
+.nodeset v(g)=0.8 v(a)=0.7 v(b)=0.7 v(b0)=0.7 v(vref)=0.8 v(nb)=0.6 v(vout)=1.2
+Vdd vdd 0 pwl(0 1.8 2e-05 1.8 2.1000000000000002e-05 1.1 0.00012100000000000001 1.1 0.00012200000000000001 1.8)
+IL vout 0 100u
+* inti Banba
+XM1 a g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+Vdm b0 b 0
+XM2 b0 g2 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+Vg2 g2 g 0
+XM3 vref g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+XM4 nb g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+XM5 iout g vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2.5 m=3 mult=3
+XQ1 0 0 a sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ20 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ21 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ22 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ23 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ24 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ25 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ26 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ27 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ28 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ29 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ210 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ211 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ212 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ213 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ214 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ215 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ216 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ217 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ218 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ219 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ220 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ221 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ222 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XQ223 0 0 e sky130_fd_pr__pnp_05v5_W3p40L3p40
+XR1 b e 0 sky130_fd_pr__res_high_po w=2 l=104
+XR2A a 0 0 sky130_fd_pr__res_high_po w=2 l=640
+XR2B b 0 0 sky130_fd_pr__res_high_po w=2 l=640
+XR3 vref 0 0 sky130_fd_pr__res_high_po w=2 l=416
+Cref vref 0 2e-11
+* OTA: b naik -> g naik (arus turun)
+XA1 o1 b tail 0 sky130_fd_pr__nfet_01v8 W=80 L=2 m=1 mult=1
+Voa bx a 0
+XA2 g bx tail 0 sky130_fd_pr__nfet_01v8 W=80 L=2 m=1 mult=1
+XA3 o1 o1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=2 mult=2
+XA4 g o1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=2 mult=2
+XT0 nb nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=4
+XT1 tail nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=4
+Cc g vdd 2e-11
+* startup
+XS1 st 0 vdd vdd sky130_fd_pr__pfet_01v8 W=0.42 L=20
+XS2 st vref 0 0 sky130_fd_pr__nfet_01v8_lvt W=5 L=1
+XS3 g st 0 0 sky130_fd_pr__nfet_01v8 W=1 L=1
+* buffer
+XB1 bo2 vref bt 0 sky130_fd_pr__nfet_01v8 W=60 L=2
+XB2 bo1 fb bt 0 sky130_fd_pr__nfet_01v8 W=60 L=2
+XB3 bo1 bo1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=3 mult=3
+XB4 bo2 bo1 vdd vdd sky130_fd_pr__pfet_01v8 W=100 L=2 m=3 mult=3
+XBt bt nb 0 0 sky130_fd_pr__nfet_01v8 W=40 L=4
+XBp vout bo2 vdd vdd sky130_fd_pr__pfet_01v8 W=50 L=0.35 m=3 mult=3
+Rbz bo2 bcz 3000.0
+Cbc bcz vout 1e-15
+Rf1 vout fb 25k
+Rf2 fb 0 50k
+Cff vout fb 2p
+Cgv bo2 vdd 1e-15
+CL vout 0 1e-06
+Viout iout 0 0.5
+* BOR
+Rd1 vdd dv 94000.0
+Rd2 dv 0 100000.0
+Rh bok dv 1200000.0
+XK1 k1 dv kt 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+* === GANTI DI SINI: fb = BOR sudah diperbaiki, vref = BOR asli (gagal) ===
+XK2 k2 fb kt 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+XK3 k1 k1 vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=1
+XK4 k2 k1 vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=1
+XK5 kt nb 0 0 sky130_fd_pr__nfet_01v8 W=20 L=4
+XNk6 kb k2 0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XPk6 kb k2 vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.15
+XNk7 bok kb 0 0 sky130_fd_pr__nfet_01v8 W=2 L=0.15
+XPk7 bok kb vdd vdd sky130_fd_pr__pfet_01v8 W=6 L=0.15
+* REF_GOOD: fb > vref - offset (pasangan sengaja 4:1)
+XJ1 j1 vref jt 0 sky130_fd_pr__nfet_01v8 W=5 L=1
+XJ2 j2 fb jt 0 sky130_fd_pr__nfet_01v8 W=20 L=1
+XJ3 j1 j1 vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=1
+XJ4 j2 j1 vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=1
+XJ5 jt nb 0 0 sky130_fd_pr__nfet_01v8 W=20 L=4
+XNj6 jb j2 0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XPj6 jb j2 vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.15
+XNj7 rgood jb 0 0 sky130_fd_pr__nfet_01v8 W=2 L=0.15
+XPj7 rgood jb vdd vdd sky130_fd_pr__pfet_01v8 W=6 L=0.15
+.control
+tran 0.1u 400u 0 0.2u
+meas tran v_awal find v(vout) at=19u
+meas tran v_min min v(vout) from=20u to=400u
+meas tran t_bor_jatuh when v(bok)=0.6 fall=1
+meas tran bor_saat_supply_jatuh find v(bok) at=60u
+meas tran inti_saat_jatuh find v(vref) at=60u
+* bor_saat_supply_jatuh harus ~0. Bila ~1.1 V: BOR berbohong.
+set wr_singlescale
+wrdata f16_2.dat v(vdd) v(vout) v(vref) v(bok) v(rgood)
+.endc
+.end

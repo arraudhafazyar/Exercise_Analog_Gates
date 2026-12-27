@@ -1,0 +1,36 @@
+* BAB 16 F16-3: detektor clock hilang, clock 10 MHz mati di 5 us, hidup lagi di 8 us
+* PDK: iic-osic-tools. Bila path berbeda, ubah baris .lib. Belum diuji di container itu.
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 27
+.options reltol=1e-4 abstol=1p gmin=1e-13
+Vdd vdd 0 1.8
+Va ck c1x pulse(0 1.8 1n .5n .5n 49.5n 100n 50)
+Vb c1x 0 pulse(0 1.8 8.001u .5n .5n 49.5n 100n)
+XNd1 c1 ck 0 0 sky130_fd_pr__nfet_01v8 W=0.42 L=2
+XPd1 c1 ck vdd vdd sky130_fd_pr__pfet_01v8 W=1 L=2
+XNd2 c2 c1 0 0 sky130_fd_pr__nfet_01v8 W=0.42 L=2
+XPd2 c2 c1 vdd vdd sky130_fd_pr__pfet_01v8 W=1 L=2
+XNd3 c3 c2 0 0 sky130_fd_pr__nfet_01v8 W=0.42 L=2
+XPd3 c3 c2 vdd vdd sky130_fd_pr__pfet_01v8 W=1 L=2
+XNa pb ck na 0 sky130_fd_pr__nfet_01v8 W=2 L=.15
+XNb na c3 0 0 sky130_fd_pr__nfet_01v8 W=2 L=.15
+XPa pb ck vdd vdd sky130_fd_pr__pfet_01v8 W=2 L=.15
+XPb pb c3 vdd vdd sky130_fd_pr__pfet_01v8 W=2 L=.15
+XNd4 pr pb 0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15
+XPd4 pr pb vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.15
+XR rmp pr 0 0 sky130_fd_pr__nfet_01v8 W=6 L=.15
+Ct rmp 0 2e-12
+Ir ig 0 5u
+XM1 ig ig vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=1
+XM2 rmp ig vdd vdd sky130_fd_pr__pfet_01v8 W=5 L=1
+XNs1 s1 rmp 0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.5
+XPs1 s1 rmp vdd vdd sky130_fd_pr__pfet_01v8 W=3 L=0.5
+XNs2 cbad s1 0 0 sky130_fd_pr__nfet_01v8 W=2 L=0.15
+XPs2 cbad s1 vdd vdd sky130_fd_pr__pfet_01v8 W=6 L=0.15
+.control
+tran 0.5n 10u 0 1n
+meas tran t_bad when v(cbad)=0.9 rise=1
+meas tran t_pulih when v(cbad)=0.9 fall=last
+wrdata f16_3.dat v(ck) v(rmp) v(cbad)
+.endc
+.end

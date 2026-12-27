@@ -1,0 +1,28 @@
+* BAB 0: sensor -> RS -> input ADC (RIN paralel CIN)
+* Tidak butuh PDK. Jalankan: ngspice -b bab0_rc.cir
+
+* ==== NILAI YANG BOLEH KAMU UBAH ====
+.param RS=1k
+.param RIN=100k
+.param CIN=100p
+* ====================================
+
+Vs  sensor 0  PWL(0 0  1p 1)
+R1  sensor adc {RS}
+R2  adc    0   {RIN}
+C1  adc    0   {CIN}
+
+.control
+tran 0.1n 20u 0 1n uic
+* nilai akhir di ADC
+meas tran v_akhir  find v(adc) at=20u
+* tegangan saat 100 ns
+meas tran v_100ns  find v(adc) at=100n
+* tegangan saat ADC memotret, 1000 ns
+meas tran v_1000ns find v(adc) at=1000n
+* waktu sampai 99.9 persen dari nilai akhir
+let target = 0.999*v_akhir
+meas tran t_settle when v(adc)=target
+quit
+.endc
+.end
